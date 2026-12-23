@@ -79,7 +79,8 @@ public:
 
     /**
      * @brief Mark the window as placed on half of the screen (see gui/WindowTiling.h).
-     * The size of a tiled window is not saved in the settings, so that the next normal start keeps the usual size.
+     * The size and unmaximized state of a tiled window are not saved in the settings, so that the next normal start
+     * keeps the usual size and maximized state.
      * The flag stays set when the window is maximized and restored, since it then returns to its half size.
      */
     void setTiled(bool tiled);

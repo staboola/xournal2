@@ -280,11 +280,16 @@ void Control::saveSettings() {
     gint height = 0;
     gtk_window_get_size(getGtkWindow(), &width, &height);
 
-    // A window placed on half of the screen keeps the size of the last normal session
-    if (!this->win->isMaximized() && !this->win->isTiled()) {
-        this->settings->setMainWndSize(width, height);
+    // A window placed on half of the screen keeps the size and maximized state of the last normal session.
+    // Tiling unmaximizes the window: the next normal start should still be maximized if it was before.
+    if (!this->win->isTiled()) {
+        if (!this->win->isMaximized()) {
+            this->settings->setMainWndSize(width, height);
+        }
+        this->settings->setMainWndMaximized(this->win->isMaximized());
+    } else if (this->win->isMaximized()) {
+        this->settings->setMainWndMaximized(true);
     }
-    this->settings->setMainWndMaximized(this->win->isMaximized());
 
     this->sidebar->saveSize();
 }

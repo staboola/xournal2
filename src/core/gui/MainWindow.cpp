@@ -21,6 +21,7 @@
 #include "gui/GladeGui.h"                               // for GladeGui
 #include "gui/PdfFloatingToolbox.h"                     // for PdfFloatingToolbox
 #include "gui/SearchBar.h"                              // for SearchBar
+#include "gui/graph/GraphPanel.h"                       // for GraphPanel
 #include "gui/inputdevices/InputEvents.h"               // for INPUT_DEVICE_TOUC...
 #include "gui/menus/menubar/Menubar.h"                  // for Menubar
 #include "gui/menus/menubar/ToolbarSelectionSubmenu.h"  // for ToolbarSelectionSubmenu
@@ -86,6 +87,7 @@ MainWindow::MainWindow(GladeSearchpath* gladeSearchPath, Control* control, GtkAp
     initXournalWidget();
 
     setSidebarVisible(control->getSettings()->isSidebarVisible());
+    sidePanelHost->restoreFromSettings();
 
     // Window handler
     g_signal_connect(this->window, "delete-event", xoj::util::wrap_for_g_callback_v<deleteEventCallback>,
@@ -314,6 +316,7 @@ void MainWindow::initXournalWidget() {
 
     // The page area and, to its right, the dock for side panels
     sidePanelHost = std::make_unique<SidePanelHost>(control, GTK_BOX(get("boxContents")), winXournal);
+    sidePanelHost->addPanel(std::make_unique<xoj::graph::gui::GraphPanel>(control));
 
     scrollHandling = std::make_unique<ScrollHandling>(GTK_SCROLLED_WINDOW(winXournal));
 

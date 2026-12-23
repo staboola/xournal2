@@ -11,6 +11,7 @@
 
 #pragma once
 
+#include <cstddef>      // for size_t
 #include <memory>       // for unique_ptr
 #include <optional>     // for optional
 #include <string>       // for string
@@ -24,6 +25,10 @@ namespace xoj::graph {
 
 /// Maximum nesting depth (protection against stack overflow on pasted junk)
 constexpr int MAX_PARSE_DEPTH = 256;
+
+/// Maximum number of tokens. Long chains like "x+x+..." or "x!!!..." build deep trees without deep parser
+/// recursion, and every later tree walk (and the destructor) is recursive.
+constexpr size_t MAX_TOKENS = 2000;
 
 struct ParseResult {
     std::unique_ptr<Node> expr;  ///< nullptr on error

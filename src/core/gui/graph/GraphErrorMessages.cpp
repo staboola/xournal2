@@ -32,7 +32,7 @@ std::string toMessage(const ParseError& error) {
         case C::BadNumber:
             return FS(_F("Invalid number \"{1}\"") % d);
         case C::ExpressionTooDeep:
-            return _("The expression is nested too deeply");
+            return _("The expression is too long or nested too deeply");
         case C::InequalityNotSupported:
             return _("Inequalities are not supported yet");
         case C::NothingToPlot:

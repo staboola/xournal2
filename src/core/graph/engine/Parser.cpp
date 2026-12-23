@@ -447,6 +447,9 @@ std::vector<PTok> tokenize(std::string_view normalized, const SymbolTable& symbo
         } else {
             out.push_back({mapKind(t.kind), t.begin, t.end, t.text, t.number});
         }
+        if (out.size() > MAX_TOKENS) {
+            fail(ParseErrorCode::ExpressionTooDeep, 0, normalized.size());
+        }
     }
     return out;
 }

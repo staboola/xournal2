@@ -136,6 +136,16 @@ TEST(GraphParser, depthLimit) {
     negs += "x";
     EXPECT_EQ(err(negs).code, ParseErrorCode::ExpressionTooDeep);
 
+    // Long flat chains build deep trees too: they must be rejected, not overflow the stack later
+    std::string sum = "x";
+    std::string bangs = "x";
+    for (int i = 0; i < 100000; i++) {
+        sum += "+x";
+        bangs += "!";
+    }
+    EXPECT_EQ(err(sum).code, ParseErrorCode::ExpressionTooDeep);
+    EXPECT_EQ(err(bangs).code, ParseErrorCode::ExpressionTooDeep);
+
     std::string ok = std::string(50, '(') + "x" + std::string(50, ')');
     EXPECT_EQ(p(ok), "x");
 }

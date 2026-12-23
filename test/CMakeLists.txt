@@ -63,6 +63,18 @@ target_compile_features(test-units PRIVATE cxx_std_20)
 target_include_directories(test-units PRIVATE "${PROJECT_BINARY_DIR}/test")
 
 ###############################################################################
+# Define test-graph-engine (pure C++, no GTK: quick to build and run)
+###############################################################################
+
+file (GLOB_RECURSE test-graph-engine-sources
+  unit_tests/graph/*.cpp
+)
+
+add_executable (test-graph-engine EXCLUDE_FROM_ALL ${test-graph-engine-sources})
+target_link_libraries (test-graph-engine xoj::graph-engine gtest_main gtest)
+target_compile_features(test-graph-engine PRIVATE cxx_std_20)
+
+###############################################################################
 # Define test-gtk-integration
 ###############################################################################
 

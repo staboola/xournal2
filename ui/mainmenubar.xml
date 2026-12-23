@@ -14,6 +14,15 @@
      <attribute name="action">win.open</attribute>
      <attribute name="accel">&lt;Ctrl&gt;o</attribute>
     </item>
+    <item>
+     <attribute name="label" translatable="yes">Open in New _Window…</attribute>
+     <attribute name="action">win.open-in-new-window</attribute>
+    </item>
+    <item>
+     <attribute name="label" translatable="yes">New Wi_ndow</attribute>
+     <attribute name="action">win.new-window</attribute>
+     <attribute name="accel">&lt;Ctrl&gt;&lt;Shift&gt;n</attribute>
+    </item>
     <submenu id="menuFileRecent">
      <!-- Filled dynamically -->
      <attribute name="label" translatable="yes">Recent _Documents</attribute>
@@ -194,6 +203,21 @@
      <attribute name="action">win.fullscreen</attribute>
      <attribute name="accel">F11</attribute>
     </item>
+    <submenu>
+     <attribute name="label" translatable="yes">P_lace Window</attribute>
+     <section>
+      <item>
+       <attribute name="label" translatable="yes">_Left Half</attribute>
+       <attribute name="action">win.tile-window</attribute>
+       <attribute name="target">left</attribute>
+      </item>
+      <item>
+       <attribute name="label" translatable="yes">_Right Half</attribute>
+       <attribute name="action">win.tile-window</attribute>
+       <attribute name="target">right</attribute>
+      </item>
+     </section>
+    </submenu>
    </section>
    <section>
     <item>

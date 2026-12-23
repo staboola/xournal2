@@ -7,6 +7,8 @@
 constexpr const char* ACTION_NAMES[] = {  // Action to string conversion map
         "new-file",
         "open",
+        "open-in-new-window",
+        "new-window",
         "annotate-pdf",
         "save",
         "save-as",
@@ -32,6 +34,7 @@ constexpr const char* ACTION_NAMES[] = {  // Action to string conversion map
         "paired-pages-offset",
         "presentation-mode",
         "fullscreen",
+        "tile-window",
         "show-sidebar",
         "show-toolbar",
         "set-layout-vertical",

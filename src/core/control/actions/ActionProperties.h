@@ -20,6 +20,7 @@
 #include "enums/Action.enum.h"
 #include "gui/MainWindow.h"
 #include "gui/SearchBar.h"
+#include "gui/WindowTiling.h"
 #include "gui/XournalView.h"
 #include "gui/dialog/RenameLayerDialog.h"
 #include "gui/toolbarMenubar/ToolMenuHandler.h"
@@ -87,6 +88,16 @@ struct ActionProperties<Action::NEW_FILE> {
 template <>
 struct ActionProperties<Action::OPEN> {
     static void callback(GSimpleAction*, GVariant*, Control* ctrl) { ctrl->askToOpenFile(); }
+};
+
+template <>
+struct ActionProperties<Action::OPEN_IN_NEW_WINDOW> {
+    static void callback(GSimpleAction*, GVariant*, Control* ctrl) { ctrl->openInNewWindow(); }
+};
+
+template <>
+struct ActionProperties<Action::NEW_WINDOW> {
+    static void callback(GSimpleAction*, GVariant*, Control* ctrl) { ctrl->newWindow(); }
 };
 
 template <>
@@ -305,6 +316,20 @@ struct ActionProperties<Action::FULLSCREEN> {
         g_simple_action_set_state(ga, p);
         bool enabled = g_variant_get_boolean(p);
         ctrl->setViewFullscreenMode(enabled);
+    }
+};
+
+template <>
+struct ActionProperties<Action::TILE_WINDOW> {
+    using parameter_type = const std::string&;
+    /// Placing windows is not possible on Wayland. The display is known even before the window is realized.
+    static bool initiallyEnabled(Control* ctrl) { return xoj::gui::canPositionWindows(ctrl->getGtkWindow()); }
+    static void callback(GSimpleAction*, GVariant* p, Control* ctrl) {
+        if (auto side = xoj::gui::tileSideFromString(g_variant_get_string(p, nullptr))) {
+            ctrl->tileWindow(side.value());
+        } else {
+            g_warning("Invalid parameter for action tile-window: %s", g_variant_get_string(p, nullptr));
+        }
     }
 };
 

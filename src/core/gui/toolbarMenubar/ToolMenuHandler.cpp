@@ -279,6 +279,8 @@ void ToolMenuHandler::initToolItems() {
 
     emplaceCustomItem("NEW", Cat::FILES, Action::NEW_FILE, "document-new", _("New Xournal"));
     emplaceCustomItem("OPEN", Cat::FILES, Action::OPEN, "document-open", _("Open file"));
+    emplaceStockItem("OPEN_IN_NEW_WINDOW", Cat::FILES, Action::OPEN_IN_NEW_WINDOW, "window-new",
+                     _("Open file in a new window"));
     emplaceCustomItem("SAVE", Cat::FILES, Action::SAVE, "document-save", _("Save"));
     emplaceCustomItem("SAVEPDF", Cat::FILES, Action::EXPORT_AS_PDF, "document-export-pdf", _("Export as PDF"));
     emplaceCustomItem("PRINT", Cat::FILES, Action::PRINT, "document-print", _("Print"));

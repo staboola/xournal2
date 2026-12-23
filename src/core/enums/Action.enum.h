@@ -34,6 +34,8 @@ enum class Action : size_t {
     // Menu file
     NEW_FILE,
     OPEN,
+    OPEN_IN_NEW_WINDOW,
+    NEW_WINDOW,
     ANNOTATE_PDF,
     SAVE,
     SAVE_AS,
@@ -63,6 +65,7 @@ enum class Action : size_t {
     PAIRED_PAGES_OFFSET,
     PRESENTATION_MODE,
     FULLSCREEN,
+    TILE_WINDOW,
     SHOW_SIDEBAR,
     SHOW_TOOLBAR,
     SET_LAYOUT_VERTICAL,

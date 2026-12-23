@@ -278,7 +278,8 @@ void Control::saveSettings() {
     gint height = 0;
     gtk_window_get_size(getGtkWindow(), &width, &height);
 
-    if (!this->win->isMaximized()) {
+    // A window placed on half of the screen keeps the size of the last normal session
+    if (!this->win->isMaximized() && !this->win->isTiled()) {
         this->settings->setMainWndSize(width, height);
     }
     this->settings->setMainWndMaximized(this->win->isMaximized());

@@ -621,6 +621,10 @@ void MainWindow::setMaximized(bool maximized) { this->maximized = maximized; }
 
 auto MainWindow::isMaximized() const -> bool { return this->maximized; }
 
+void MainWindow::setTiled(bool tiled) { this->tiled = tiled; }
+
+auto MainWindow::isTiled() const -> bool { return this->tiled; }
+
 auto MainWindow::setFullscreen(bool enabled) const -> void {
     if (enabled) {
         gtk_window_fullscreen(GTK_WINDOW(this->getWindow()));

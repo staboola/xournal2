@@ -77,6 +77,14 @@ public:
     void setMaximized(bool maximized);
     bool isMaximized() const;
 
+    /**
+     * @brief Mark the window as placed on half of the screen (see gui/WindowTiling.h).
+     * The size of a tiled window is not saved in the settings, so that the next normal start keeps the usual size.
+     * The flag stays set when the window is maximized and restored, since it then returns to its half size.
+     */
+    void setTiled(bool tiled);
+    bool isTiled() const;
+
     void setFullscreen(bool enabled) const;
 
     bool isDarkTheme() const;
@@ -174,6 +182,7 @@ private:
     std::unique_ptr<Menubar> menubar;
 
     bool maximized = false;
+    bool tiled = false;
     bool darkMode = false;
     bool modifiedGtkSettingsTheme = false;
 

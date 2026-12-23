@@ -1,7 +1,7 @@
 /*
  * Xournal++
  *
- * Cairo drawing of graphs: the live canvas of the graph panel
+ * Cairo drawing of graphs: the live canvas of the graph panel and the image export
  *
  * @author Xournal++ Team
  * https://github.com/xournalpp/xournalpp
@@ -15,6 +15,7 @@
 
 namespace xoj::graph {
 struct Geometry;
+struct PageGraph;
 struct Viewport;
 }  // namespace xoj::graph
 
@@ -28,5 +29,8 @@ struct CanvasStyle {
 
 /// Draws background, grid, axes with tick labels and the curves of `geometry` (in plane coordinates) for `vp`
 void drawCanvas(cairo_t* cr, const Viewport& vp, const Geometry& geometry, const CanvasStyle& style);
+
+/// Draws a graph exported for the page (in points, origin top left) without background. Labels use `fontName`.
+void drawPageGraph(cairo_t* cr, const PageGraph& graph, const char* fontName, double fontSizePt);
 
 }  // namespace xoj::graph::gui

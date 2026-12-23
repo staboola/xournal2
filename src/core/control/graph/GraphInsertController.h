@@ -42,6 +42,10 @@ public:
     /// Inserts the part `vp` of the scene as strokes and texts, as one undo step, selected
     static void insertAsStrokes(Control* control, const GraphScene& scene, const Viewport& vp,
                                 const ExportOptions& options);
+
+    /// The same graph as one PNG image (3 pixels per point), e.g. for programs that cannot read the strokes
+    static void insertAsImage(Control* control, const GraphScene& scene, const Viewport& vp,
+                              const ExportOptions& options);
 };
 
 }  // namespace xoj::graph

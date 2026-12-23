@@ -59,8 +59,8 @@ public:
     void onParameterValueChanged(const std::string& name, double value);
     void onParameterRangeChanged(const std::string& name, double min, double max, double step);
 
-    /// Inserts the visible part of the graph into the current page
-    void insertIntoPage();
+    /// Inserts the visible part of the graph into the current page, as strokes and text or as an image
+    void insertIntoPage(bool asImage = false);
 
 private:
     void buildInsertBar();

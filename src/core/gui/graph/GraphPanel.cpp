@@ -336,6 +336,11 @@ void GraphPanel::buildInsertBar() {
         gtk_box_append(GTK_BOX(options), b);
     }
 
+    gtk_box_append(GTK_BOX(options), gtk_separator_new(GTK_ORIENTATION_HORIZONTAL));
+    GtkWidget* asImage = gtk_button_new_with_label(_("Insert as image"));
+    gtk_widget_set_tooltip_text(asImage, _("Insert the graph as one picture instead of strokes"));
+    gtk_box_append(GTK_BOX(options), asImage);
+
     GtkWidget* menuButton = gtk_menu_button_new();
     gtk_widget_set_tooltip_text(menuButton, _("Insert options"));
 #if GTK_MAJOR_VERSION == 3
@@ -349,6 +354,13 @@ void GraphPanel::buildInsertBar() {
     gtk_menu_button_set_popover(GTK_MENU_BUTTON(menuButton), popover);
 #endif
     gtk_box_append(GTK_BOX(bottomBar), menuButton);
+
+    g_object_set_data(G_OBJECT(asImage), "xoj-graph-popover", popover);
+    g_signal_connect(asImage, "clicked", G_CALLBACK(+[](GtkButton* b, gpointer self) {
+                         gtk_popover_popdown(GTK_POPOVER(g_object_get_data(G_OBJECT(b), "xoj-graph-popover")));
+                         static_cast<GraphPanel*>(self)->insertIntoPage(true);
+                     }),
+                     this);
 }
 
 auto GraphPanel::exportOptions() const -> ExportOptions {
@@ -363,12 +375,16 @@ auto GraphPanel::exportOptions() const -> ExportOptions {
     return options;
 }
 
-void GraphPanel::insertIntoPage() {
+void GraphPanel::insertIntoPage(bool asImage) {
     ExportOptions options = exportOptions();
     // If the aspect of the box was clamped, show more (or less) of the plane instead of distorting it
     Viewport vp = scene.viewport;
     vp.resize(vp.widthPx, std::max(1, static_cast<int>(std::lround(vp.widthPx * options.heightPt / options.widthPt))));
-    GraphInsertController::insertAsStrokes(control, scene, vp, options);
+    if (asImage) {
+        GraphInsertController::insertAsImage(control, scene, vp, options);
+    } else {
+        GraphInsertController::insertAsStrokes(control, scene, vp, options);
+    }
 }
 
 void GraphPanel::syncFromScene() {

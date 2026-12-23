@@ -7,9 +7,10 @@
 
 #include <pango/pangocairo.h>  // for pango_cairo_create_layout
 
-#include "graph/engine/AxisTicks.h"   // for niceStep, minorStep, formatTick
-#include "graph/engine/GraphScene.h"  // for Geometry
-#include "graph/engine/Viewport.h"    // for Viewport
+#include "graph/engine/AxisTicks.h"    // for niceStep, minorStep, formatTick
+#include "graph/engine/GraphExport.h"  // for PageGraph
+#include "graph/engine/GraphScene.h"   // for Geometry
+#include "graph/engine/Viewport.h"     // for Viewport
 
 namespace xoj::graph::gui {
 
@@ -183,6 +184,81 @@ void drawCanvas(cairo_t* cr, const Viewport& vp, const Geometry& geometry, const
         g_object_unref(layout);
     }
 
+    cairo_restore(cr);
+}
+
+void drawPageGraph(cairo_t* cr, const PageGraph& graph, const char* fontName, double fontSizePt) {
+    cairo_save(cr);
+    cairo_set_line_join(cr, CAIRO_LINE_JOIN_ROUND);
+    cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
+    for (const PageLine& line: graph.lines) {
+        if (line.pts.size() < 2) {
+            continue;
+        }
+        setRgb(cr, line.rgb);
+        cairo_set_line_width(cr, line.width);
+        if (line.dashed) {
+            const double dashes[] = {6 * line.width, 3 * line.width};
+            cairo_set_dash(cr, dashes, 2, 0);
+        } else {
+            cairo_set_dash(cr, nullptr, 0, 0);
+        }
+        cairo_move_to(cr, line.pts[0].x, line.pts[0].y);
+        for (size_t i = 1; i < line.pts.size(); i++) {
+            cairo_line_to(cr, line.pts[i].x, line.pts[i].y);
+        }
+        cairo_stroke(cr);
+    }
+
+    if (!graph.labels.empty()) {
+        PangoLayout* layout = pango_cairo_create_layout(cr);
+        PangoFontDescription* font = pango_font_description_from_string(fontName);
+        pango_font_description_set_absolute_size(font, fontSizePt * PANGO_SCALE);
+        pango_layout_set_font_description(layout, font);
+        pango_font_description_free(font);
+        setRgb(cr, 0x000000);
+        for (const PageLabel& label: graph.labels) {
+            pango_layout_set_text(layout, label.text.c_str(), -1);
+            PangoRectangle ink;
+            PangoRectangle logical;
+            pango_layout_get_extents(layout, &ink, &logical);
+            const double w = logical.width / static_cast<double>(PANGO_SCALE);
+            const double h = logical.height / static_cast<double>(PANGO_SCALE);
+            double fx = 0;
+            double fy = 0;
+            switch (label.align) {
+                case PageLabel::Align::TopLeft:
+                    break;
+                case PageLabel::Align::TopCenter:
+                    fx = 0.5;
+                    break;
+                case PageLabel::Align::TopRight:
+                    fx = 1;
+                    break;
+                case PageLabel::Align::MiddleLeft:
+                    fy = 0.5;
+                    break;
+                case PageLabel::Align::MiddleRight:
+                    fx = 1;
+                    fy = 0.5;
+                    break;
+                case PageLabel::Align::BottomLeft:
+                    fy = 1;
+                    break;
+                case PageLabel::Align::BottomCenter:
+                    fx = 0.5;
+                    fy = 1;
+                    break;
+                case PageLabel::Align::BottomRight:
+                    fx = 1;
+                    fy = 1;
+                    break;
+            }
+            cairo_move_to(cr, label.anchor.x - fx * w, label.anchor.y - fy * h);
+            pango_cairo_show_layout(cr, layout);
+        }
+        g_object_unref(layout);
+    }
     cairo_restore(cr);
 }
 

@@ -1597,10 +1597,17 @@ void Control::launchSideBySide(std::vector<std::string> args) {
 }
 
 void Control::tileWindow(xoj::gui::TileSide side) {
-    xoj::gui::tileWindow(getGtkWindow(), side);
     if (xoj::gui::canPositionWindows(getGtkWindow())) {
+        // Tiling leaves fullscreen: also leave the fullscreen or presentation view mode, otherwise the menubar and
+        // toolbars it hides stay hidden and the action stays checked
+        if (auto mode = settings->getActiveViewMode(); mode == VIEW_MODE_FULLSCREEN) {
+            this->actionDB->fireChangeActionState(Action::FULLSCREEN, false);
+        } else if (mode == VIEW_MODE_PRESENTATION) {
+            this->actionDB->fireChangeActionState(Action::PRESENTATION_MODE, false);
+        }
         this->win->setTiled(true);
     }
+    xoj::gui::tileWindow(getGtkWindow(), side);
 }
 
 void Control::replaceDocument(std::unique_ptr<Document> doc, int scrollToPage) {

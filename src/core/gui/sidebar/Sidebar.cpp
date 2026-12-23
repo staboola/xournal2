@@ -9,20 +9,21 @@
 #include <glib-object.h>  // for G_CALLBACK, g_s...
 #include <gtk/gtk.h>      // for gtk_toggle_tool_button_new...
 
-#include "control/Control.h"                         // for Control
-#include "control/settings/Settings.h"               // for Settings
-#include "gui/GladeGui.h"                            // for GladeGui
-#include "gui/sidebar/AbstractSidebarPage.h"         // for AbstractSidebar...
-#include "gui/sidebar/indextree/SidebarIndexPage.h"  // for SidebarIndexPage
-#include "model/Document.h"                          // for Document
-#include "model/XojPage.h"                           // for XojPage
-#include "pdf/base/XojPdfPage.h"                     // for XojPdfPageSPtr
-#include "previews/layer/SidebarPreviewLayers.h"     // for SidebarPreviewL...
-#include "previews/page/SidebarPreviewPages.h"       // for SidebarPreviewP...
-#include "util/Util.h"                               // for npos
-#include "util/glib_casts.h"                         // for closure_notify_cb
-#include "util/gtk4_helper.h"                        //
-#include "util/i18n.h"                               // for _, FC, _F
+#include "control/Control.h"                           // for Control
+#include "control/settings/Settings.h"                 // for Settings
+#include "gui/GladeGui.h"                              // for GladeGui
+#include "gui/sidebar/AbstractSidebarPage.h"           // for AbstractSidebar...
+#include "gui/sidebar/filetree/SidebarFileTreePage.h"  // for SidebarFileTreePage
+#include "gui/sidebar/indextree/SidebarIndexPage.h"    // for SidebarIndexPage
+#include "model/Document.h"                            // for Document
+#include "model/XojPage.h"                             // for XojPage
+#include "pdf/base/XojPdfPage.h"                       // for XojPdfPageSPtr
+#include "previews/layer/SidebarPreviewLayers.h"       // for SidebarPreviewL...
+#include "previews/page/SidebarPreviewPages.h"         // for SidebarPreviewP...
+#include "util/Util.h"                                 // for npos
+#include "util/glib_casts.h"                           // for closure_notify_cb
+#include "util/gtk4_helper.h"                          //
+#include "util/i18n.h"                                 // for _, FC, _F
 
 Sidebar::Sidebar(GladeGui* gui, Control* control): control(control) {
     this->tbSelectTab = GTK_BOX(gui->get("bxSidebarTopActions"));
@@ -40,6 +41,7 @@ void Sidebar::initTabs(GtkWidget* sidebarContents) {
     addTab(std::make_unique<SidebarPreviewPages>(this->control));
     addTab(std::make_unique<SidebarPreviewLayers>(this->control, false));
     addTab(std::make_unique<SidebarPreviewLayers>(this->control, true));
+    addTab(std::make_unique<SidebarFileTreePage>(this->control));
 
     // Init toolbar with icons
 

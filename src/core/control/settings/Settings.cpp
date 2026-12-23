@@ -425,6 +425,8 @@ void Settings::parseItem(xmlDocPtr doc, xmlNodePtr cur) {
         this->lastSavePath = fs::path(xoj::util::utf8(value));
     } else if (xmlStrcmp(name, reinterpret_cast<const xmlChar*>("lastOpenPath")) == 0) {
         this->lastOpenPath = fs::path(xoj::util::utf8(value));
+    } else if (xmlStrcmp(name, reinterpret_cast<const xmlChar*>("fileTreeRoot")) == 0) {
+        this->fileTreeRoot = fs::path(xoj::util::utf8(value));
     } else if (xmlStrcmp(name, reinterpret_cast<const xmlChar*>("lastImagePath")) == 0) {
         this->lastImagePath = fs::path(xoj::util::utf8(value));
     } else if (xmlStrcmp(name, reinterpret_cast<const xmlChar*>("edgePanSpeed")) == 0) {
@@ -1034,6 +1036,7 @@ void Settings::save() {
     saveProperty("lastSavePath", char_cast(this->lastSavePath.u8string().c_str()), root);
     saveProperty("lastOpenPath", char_cast(this->lastOpenPath.u8string().c_str()), root);
     saveProperty("lastImagePath", char_cast(this->lastImagePath.u8string().c_str()), root);
+    saveProperty("fileTreeRoot", char_cast(this->fileTreeRoot.u8string().c_str()), root);
 
     SAVE_DOUBLE_PROP(edgePanSpeed);
     SAVE_DOUBLE_PROP(edgePanMaxMult);
@@ -1965,6 +1968,13 @@ void Settings::setLastOpenPath(fs::path p) {
 }
 
 auto Settings::getLastOpenPath() const -> fs::path const& { return this->lastOpenPath; }
+
+void Settings::setFileTreeRoot(fs::path p) {
+    this->fileTreeRoot = std::move(p);
+    save();
+}
+
+auto Settings::getFileTreeRoot() const -> fs::path const& { return this->fileTreeRoot; }
 
 void Settings::setLastImagePath(const fs::path& path) {
     if (this->lastImagePath == path) {

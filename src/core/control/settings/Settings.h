@@ -213,6 +213,12 @@ public:
     void setLastOpenPath(fs::path p);
     fs::path const& getLastOpenPath() const;
 
+    /**
+     * The root folder of the file tree in the sidebar
+     */
+    void setFileTreeRoot(fs::path p);
+    fs::path const& getFileTreeRoot() const;
+
     void setLastImagePath(const fs::path& p);
     fs::path const& getLastImagePath() const;
 
@@ -784,6 +790,11 @@ private:
      *  The last opened folder
      */
     fs::path lastOpenPath;
+
+    /**
+     *  The root folder of the file tree in the sidebar
+     */
+    fs::path fileTreeRoot;
 
     /**
      *  The last "insert image" folder

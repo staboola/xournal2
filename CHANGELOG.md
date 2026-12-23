@@ -2,6 +2,12 @@
 
 ## 1.3.8+dev (Unreleased)
 
+* Added File > Open in New Window and File > New Window (Ctrl+Shift+N) to work on two documents side by side, and
+  View > Place Window > Left Half / Right Half. Each window is a separate Xournal++ instance: Ctrl+Q and closing a
+  window only affect that window, and tool and preference changes are not shared until the next start.
+  Placing windows is not possible on Wayland; use the desktop's window snapping there.
+* Added the --tile=left|right and --no-autoload command line options
+
 ## 1.3.8
 
 * Fix QPDF export when background PDF has a CropBox (#7701)

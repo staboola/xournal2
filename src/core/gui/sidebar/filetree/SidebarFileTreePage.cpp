@@ -264,14 +264,15 @@ void SidebarFileTreePage::onTestExpandRow(GtkTreeView*, GtkTreeIter* iter, GtkTr
     if (!placeholder) {
         return;  // already read
     }
-    gtk_tree_store_remove(self->store, &child);
-
+    // Add the real rows before the placeholder is removed. If the folder has no children for a moment,
+    // GTK cancels the expansion and the first click does nothing. (GtkTreeStore iters stay valid.)
     gchar* p = nullptr;
     gtk_tree_model_get(model, iter, COLUMN_PATH, &p, -1);
     if (p) {
         self->fillFolder(fromUtf8(p), iter);
         g_free(p);
     }
+    gtk_tree_store_remove(self->store, &child);
 }
 
 void SidebarFileTreePage::onRowActivated(GtkTreeView* view, GtkTreePath* path, GtkTreeViewColumn*,

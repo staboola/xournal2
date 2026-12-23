@@ -31,6 +31,7 @@
 #include "control/xojfile/SaveHandler.h"     // for SaveHandler
 #include "gui/GladeSearchpath.h"             // for GladeSearchpath
 #include "gui/MainWindow.h"                  // for MainWindow
+#include "gui/WindowTiling.h"                // for tileWindow, tileSideFromString
 #include "gui/XournalView.h"                 // for XournalView
 #include "model/Document.h"                  // for Document
 #include "undo/EmergencySaveRestore.h"       // for EmergencySaveRestore
@@ -284,6 +285,7 @@ struct XournalMainPrivate {
         g_free(pdfFilename);
         g_free(imgFilename);
         g_free(docFilename);
+        g_free(tileSide);
     }
 
     gchar** optFilename{};  ///< Array of paths, in GFilename encoding
@@ -303,6 +305,8 @@ struct XournalMainPrivate {
     gboolean disableAudio = false;
     gboolean attachMode = false;
     gchar* exportPdfBackend{};
+    gchar* tileSide{};  ///< "left" or "right": place the window on that half of the screen
+    gboolean noAutoload = false;
     std::unique_ptr<GladeSearchpath> gladePath;
     std::unique_ptr<Control> control;
     std::unique_ptr<MainWindow> win;
@@ -457,6 +461,15 @@ void on_startup(GApplication* application, XMPtr app_data) {
 
     app_data->win->show(nullptr);
 
+    if (app_data->tileSide) {
+        if (auto side = xoj::gui::tileSideFromString(app_data->tileSide)) {
+            xoj::gui::tileWindow(app_data->control->getGtkWindow(), side.value());
+            app_data->win->setTiled(true);
+        } else {
+            g_warning("Ignoring invalid value \"%s\" for --tile (expected \"left\" or \"right\")", app_data->tileSide);
+        }
+    }
+
     fs::path p;
     if (app_data->optFilename) {
         if (g_strv_length(app_data->optFilename) != 1) {
@@ -470,7 +483,7 @@ void on_startup(GApplication* application, XMPtr app_data) {
         } catch (const fs::filesystem_error& e) {
             g_warning("Unable to convert path %s to absolute path: %s", app_data->optFilename[0], e.what());
         }
-    } else if (app_data->control->getSettings()->isAutoloadMostRecent()) {
+    } else if (!app_data->noAutoload && app_data->control->getSettings()->isAutoloadMostRecent()) {
         auto most_recent = RecentManager::getMostRecent();
         if (most_recent) {
             if (auto opt = Util::fromUri(gtk_recent_info_get_uri(most_recent.get()))) {
@@ -629,6 +642,10 @@ auto XournalMain::run(int argc, char** argv) -> int {
                                        nullptr},
                           GOptionEntry{"save", 's', 0, G_OPTION_ARG_FILENAME, &app_data.docFilename,
                                        _("Save xopp-file with the background PDF specified as FILE"), "XOPPFILE"},
+                          GOptionEntry{"tile", 0, 0, G_OPTION_ARG_STRING, &app_data.tileSide,
+                                       _("Place the window on the left or right half of the screen"), "left|right"},
+                          GOptionEntry{"no-autoload", 0, 0, G_OPTION_ARG_NONE, &app_data.noAutoload,
+                                       _("Do not open the most recent file"), nullptr},
                           GOptionEntry{nullptr}};  // Must be terminated by a nullptr. See gtk doc
     g_application_add_main_option_entries(G_APPLICATION(app), options.data());
 

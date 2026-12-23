@@ -2,6 +2,10 @@
 
 #include <gio/gio.h>  // for GSubprocessLauncher
 
+#ifndef _WIN32
+#include <unistd.h>  // for isatty
+#endif
+
 #include "util/PathUtil.h"           // for getExePath, GFilename
 #include "util/PlaceholderString.h"  // for PlaceholderString
 #include "util/XojMsgBox.h"          // for XojMsgBox
@@ -41,8 +45,18 @@ auto launchNewInstance(const std::vector<std::string>& extraArgs, GtkWindow* par
     }
     argv.emplace_back(nullptr);
 
-    xoj::util::GObjectSPtr<GSubprocessLauncher> launcher(g_subprocess_launcher_new(G_SUBPROCESS_FLAGS_NONE),
-                                                         xoj::util::adopt);
+    // If this process runs under xournalpp-wrapper, its stdout and stderr are the wrapper's pipe. The wrapper reads
+    // that pipe until it is closed: a new process inheriting it would delay this window's crash dialog until the new
+    // window is closed too. Only share the output when it goes to a terminal.
+#ifdef _WIN32
+    const bool toTerminal = false;
+#else
+    const bool toTerminal = isatty(STDOUT_FILENO) && isatty(STDERR_FILENO);
+#endif
+    const auto flags = toTerminal ?
+                               G_SUBPROCESS_FLAGS_NONE :
+                               GSubprocessFlags(G_SUBPROCESS_FLAGS_STDOUT_SILENCE | G_SUBPROCESS_FLAGS_STDERR_SILENCE);
+    xoj::util::GObjectSPtr<GSubprocessLauncher> launcher(g_subprocess_launcher_new(flags), xoj::util::adopt);
     xoj::util::GErrorGuard err;
     // We do not wait for the new process: drop our reference to it right away
     xoj::util::GObjectSPtr<GSubprocess> process(

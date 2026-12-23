@@ -8,6 +8,7 @@
 #include "control/xojfile/SaveHandler.h"  // for SaveHandler
 #include "util/PathUtil.h"
 #include "util/Stacktrace.h"
+#include "util/Util.h"  // for getPid
 #include "util/VersionInfo.h"
 
 #include "filesystem.h"  // for path
@@ -30,7 +31,12 @@ void emergencySave() {
 
     std::cerr << "Trying to emergency save the current open document..." << std::endl;
 
-    auto const& filepath = Util::getConfigFile("emergencysave.xopp");
+    auto filepath = Util::getConfigFile("emergencysave.xopp");
+    if (std::error_code ec; fs::exists(filepath, ec)) {
+        // Another window (each window is its own process) crashed before: do not overwrite its emergency save.
+        // The crash dialog shows the path of this one.
+        filepath = Util::getConfigFile("emergencysave-" + std::to_string(Util::getPid()) + ".xopp");
+    }
 
     SaveHandler handler;
     handler.prepareSave(document, filepath);

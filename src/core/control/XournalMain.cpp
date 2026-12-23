@@ -459,9 +459,8 @@ void on_startup(GApplication* application, XMPtr app_data) {
     gtk_application_set_menubar(GTK_APPLICATION(application), app_data->win->getMenuModel());
     // Do we want stuff in gtk_application_set_app_menu?
 
-    app_data->win->show(nullptr);
-
     if (app_data->tileSide) {
+        // Before showing the window: it is then placed once the window manager has mapped and decorated it
         if (auto side = xoj::gui::tileSideFromString(app_data->tileSide)) {
             xoj::gui::tileWindow(app_data->control->getGtkWindow(), side.value());
             app_data->win->setTiled(true);
@@ -469,6 +468,8 @@ void on_startup(GApplication* application, XMPtr app_data) {
             g_warning("Ignoring invalid value \"%s\" for --tile (expected \"left\" or \"right\")", app_data->tileSide);
         }
     }
+
+    app_data->win->show(nullptr);
 
     fs::path p;
     if (app_data->optFilename) {

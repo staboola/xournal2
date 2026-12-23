@@ -67,3 +67,11 @@ TEST(GraphAxisTicks, formatTick) {
         EXPECT_LE(s.size(), 4u) << s;
     }
 }
+
+TEST(GraphAxisTicks, formatNumber) {
+    EXPECT_EQ(formatNumber(2.3000000000000003), "2.3");
+    EXPECT_EQ(formatNumber(2.537), "2.537");
+    EXPECT_EQ(formatNumber(-0.0), "0");
+    EXPECT_EQ(formatNumber(-4), "-4");
+    EXPECT_EQ(formatNumber(0.1 + 0.2), "0.3");
+}

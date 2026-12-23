@@ -106,4 +106,19 @@ std::string formatTick(double value, double step) {
     return fixed(value, decimalsFor(step));
 }
 
+std::string formatNumber(double value) {
+    if (!std::isfinite(value)) {
+        return "?";
+    }
+    if (value == 0) {
+        return "0";
+    }
+    char buf[64];
+    auto [ptr, ec] = std::to_chars(buf, buf + sizeof(buf), value, std::chars_format::general, 12);
+    if (ec != std::errc()) {
+        return "?";
+    }
+    return std::string(buf, ptr);
+}
+
 }  // namespace xoj::graph

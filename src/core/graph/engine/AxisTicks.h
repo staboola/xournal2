@@ -32,4 +32,7 @@ double minorStep(double majorStep);
  */
 std::string formatTick(double value, double step);
 
+/// A value as the user would type it: at most 12 significant digits, so 2.3000000000000003 is "2.3". Locale-free.
+std::string formatNumber(double value);
+
 }  // namespace xoj::graph

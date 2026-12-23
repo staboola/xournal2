@@ -26,6 +26,7 @@
 #include "gui/menus/menubar/ToolbarSelectionSubmenu.h"  // for ToolbarSelectionSubmenu
 #include "gui/scroll/ScrollHandling.h"                  // for ScrollHandling
 #include "gui/sidebar/Sidebar.h"                        // for Sidebar
+#include "gui/sidepanel/SidePanelHost.h"                // for SidePanelHost
 #include "gui/toolbarMenubar/ToolMenuHandler.h"         // for ToolMenuHandler
 #include "gui/toolbarMenubar/model/ToolbarData.h"       // for ToolbarData
 #include "gui/toolbarMenubar/model/ToolbarModel.h"      // for ToolbarModel
@@ -311,7 +312,8 @@ void MainWindow::initXournalWidget() {
 
     setGtkTouchscreenScrollingForDeviceMapping();
 
-    gtk_box_append(GTK_BOX(get("boxContents")), winXournal);
+    // The page area and, to its right, the dock for side panels
+    sidePanelHost = std::make_unique<SidePanelHost>(control, GTK_BOX(get("boxContents")), winXournal);
 
     scrollHandling = std::make_unique<ScrollHandling>(GTK_SCROLLED_WINDOW(winXournal));
 
@@ -335,6 +337,8 @@ void MainWindow::setGtkTouchscreenScrollingEnabled(bool enabled) {
     }
     gtk_scrolled_window_set_kinetic_scrolling(GTK_SCROLLED_WINDOW(winXournal), enabled);
 }
+
+auto MainWindow::getSidePanelHost() const -> SidePanelHost* { return this->sidePanelHost.get(); }
 
 auto MainWindow::getLayout() const -> Layout* { return this->xournal->getLayout(); }
 

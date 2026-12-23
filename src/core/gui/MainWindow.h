@@ -41,6 +41,7 @@ class FloatingToolbox;
 class GladeSearchpath;
 
 class Menubar;
+class SidePanelHost;
 
 typedef std::array<xoj::util::WidgetSPtr, TOOLBAR_DEFINITIONS_LEN> ToolbarWidgetArray;
 
@@ -82,6 +83,9 @@ public:
     bool isDarkTheme() const;
 
     XournalView* getXournal() const;
+
+    /// The dock to the right of the page area (graph panel, ...)
+    SidePanelHost* getSidePanelHost() const;
 
     void setMenubarVisible(bool visible);
     void setSidebarVisible(bool visible);
@@ -161,6 +165,7 @@ private:
     std::unique_ptr<XournalView> xournal;
     GtkWidget* winXournal = nullptr;
     std::unique_ptr<ScrollHandling> scrollHandling;
+    std::unique_ptr<SidePanelHost> sidePanelHost;
 
     std::atomic_bool gtkTouchscreenScrollingEnabled{true};
 

@@ -367,6 +367,12 @@ public:
 
     void clipboardPaste(ElementPtr e);
 
+    /**
+     * Inserts the elements into the selected layer of the current page as one undo step. They are centred on the
+     * visible part of the page (keeping their relative positions) and selected, so that they can be moved right away.
+     */
+    void insertElementsAsFloatingSelection(std::vector<ElementPtr> elements);
+
 public:
     void registerPluginToolButtons(ToolMenuHandler* toolMenuHandler);
     inline ActionDatabase* getActionDatabase() const { return actionDB.get(); }

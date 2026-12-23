@@ -2438,6 +2438,55 @@ void Control::clipboardPaste(ElementPtr e) {
     win->getXournal()->setSelection(sel.release());
 }
 
+void Control::insertElementsAsFloatingSelection(std::vector<ElementPtr> elements) {
+    if (elements.empty()) {
+        return;
+    }
+    auto pageNr = getCurrentPageNo();
+    if (pageNr == npos) {
+        return;
+    }
+    XojPageView* view = win->getXournal()->getViewFor(pageNr);
+    if (view == nullptr) {
+        return;
+    }
+
+    clearSelectionEndText();
+
+    this->doc->lock_shared();
+    PageRef page = this->doc->getPage(pageNr);
+    Layer* layer = page->getSelectedLayer();
+    this->doc->unlock_shared();
+
+    Range box;
+    for (const auto& e: elements) {
+        box = box.unite(Range(e->getBoundingBox()));
+    }
+
+    double x = 0;
+    double y = 0;
+    win->getXournal()->getPasteTarget(x, y);
+    const double dx = std::max(0.0, x - box.getWidth() / 2) - box.getX();
+    const double dy = std::max(0.0, y - box.getHeight() / 2) - box.getY();
+
+    std::vector<const Element*> inserted;
+    inserted.reserve(elements.size());
+    InsertionOrder order;
+    order.reserve(elements.size());
+    for (auto& e: elements) {
+        e->move(dx, dy);
+        inserted.push_back(e.get());
+        // All at the top of the layer, in the given order
+        order.emplace_back(std::move(e));
+    }
+
+    undoRedo->addUndoAction(std::make_unique<InsertsUndoAction>(page, layer, std::move(inserted)));
+    auto [sel, bounds] = SelectionFactory::createFromFloatingElements(this, page, layer, view, std::move(order));
+    page->fireRangeChanged(bounds);
+
+    win->getXournal()->setSelection(sel.release());
+}
+
 void Control::registerPluginToolButtons(ToolMenuHandler* toolMenuHandler) {
     pluginController->registerToolButtons(toolMenuHandler);
 }

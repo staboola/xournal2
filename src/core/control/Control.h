@@ -73,6 +73,10 @@ class Callback;
 class ActionDatabase;
 class NavigationHistory;
 
+namespace xoj::gui {
+enum class TileSide;
+}
+
 class Control:
         public ToolListener,
         public DocumentHandler,
@@ -95,6 +99,19 @@ public:
 
     /// @brief Shows an open file dialog and opens the selected file after closing the previously opened file
     void askToOpenFile();
+
+    /// @brief Shows an open file dialog and opens the selected file in a new window, placed next to this one
+    void openInNewWindow();
+    /// @brief Opens a new window with an empty document, placed next to this one
+    void newWindow();
+    /// @brief Places this window on the left or right half of its monitor
+    void tileWindow(xoj::gui::TileSide side);
+
+private:
+    /// Starts a new instance with the given arguments, placed on the right half, and moves this window to the left
+    void launchSideBySide(std::vector<std::string> args);
+
+public:
     /**
      * @brief Asynchronously opens the provided path, safely closes the current opened document and replaces it with the
      * newly parsed file. Calls callback afterwards, with boolean parameter true on success. Does nothing to this->doc

@@ -44,6 +44,7 @@
 #include "gui/PageView.h"                                        // for XojP...
 #include "gui/PdfFloatingToolbox.h"                              // for PdfF...
 #include "gui/SearchBar.h"                                       // for Sear...
+#include "gui/WindowTiling.h"                                    // for tile...
 #include "gui/XournalView.h"                                     // for Xour...
 #include "gui/XournalppCursor.h"                                 // for Xour...
 #include "gui/dialog/AboutDialog.h"                              // for Abou...
@@ -113,6 +114,7 @@
 #include "view/overlays/OverlayView.h"                           // for Over...
 
 #include "CrashHandler.h"                    // for emer...
+#include "NewWindowLauncher.h"               // for laun...
 #include "PageBackgroundChangeController.h"  // for Page...
 #include "PrintHandler.h"                    // for print
 #include "UndoRedoController.h"              // for Undo...
@@ -1555,6 +1557,45 @@ void Control::askToOpenFile() {
             });
         }
     });
+}
+
+void Control::openInNewWindow() {
+    xoj::OpenDlg::showOpenFileDialog(getGtkWindow(), this->settings, [ctrl = this](fs::path path) {
+        try {
+            if (fs::path current = ctrl->doc->getFilepath(); !current.empty() && fs::equivalent(path, current)) {
+                // Two processes saving the same file would overwrite each other's changes
+                XojMsgBox::showErrorToUser(ctrl->getGtkWindow(),
+                                           _("This document is already open in this window. Open another file to see "
+                                             "it side by side."));
+                return;
+            }
+        } catch (const fs::filesystem_error& e) {
+            g_warning("Could not compare \"%s\" with the current document: %s", char_cast(path.u8string().c_str()),
+                      e.what());
+        }
+
+        ctrl->launchSideBySide({Util::GFilename(path).c_str()});
+    });
+}
+
+void Control::newWindow() { launchSideBySide({"--no-autoload"}); }
+
+void Control::launchSideBySide(std::vector<std::string> args) {
+    const bool canTile = xoj::gui::canPositionWindows(getGtkWindow());
+    if (canTile) {
+        args.insert(args.begin(), "--tile=right");
+    }
+    if (xoj::launchNewInstance(args, getGtkWindow())) {
+        // Without tiling support, this only tells the user to use the desktop's window snapping
+        tileWindow(xoj::gui::TileSide::Left);
+    }
+}
+
+void Control::tileWindow(xoj::gui::TileSide side) {
+    xoj::gui::tileWindow(getGtkWindow(), side);
+    if (xoj::gui::canPositionWindows(getGtkWindow())) {
+        this->win->setTiled(true);
+    }
 }
 
 void Control::replaceDocument(std::unique_ptr<Document> doc, int scrollToPage) {

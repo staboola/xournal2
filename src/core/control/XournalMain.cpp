@@ -129,12 +129,31 @@ static void deleteFile(const fs::path& file, GtkWindow* win) {
     }
 }
 
-void checkForEmergencySave(Control* control) {
+/// The emergency save left by a crash, if any. Several windows can each leave one (see emergencySave())
+static auto findEmergencySave() -> std::optional<fs::path> {
     auto file = Util::getConfigFile("emergencysave.xopp");
+    if (std::error_code ec; fs::exists(file, ec)) {
+        return file;
+    }
+    try {
+        for (const auto& entry: fs::directory_iterator(Util::getConfigFolder())) {
+            const auto name = entry.path().filename().u8string();
+            if (name.starts_with(u8"emergencysave-") && entry.path().extension() == ".xopp") {
+                return entry.path();
+            }
+        }
+    } catch (const fs::filesystem_error& e) {
+        g_warning("Could not look for emergency saves: %s", e.what());
+    }
+    return std::nullopt;
+}
 
-    if (!fs::exists(file)) {
+void checkForEmergencySave(Control* control) {
+    auto found = findEmergencySave();
+    if (!found) {
         return;
     }
+    auto file = std::move(found.value());
 
     const std::string msg = _("Xournal++ crashed last time. Would you like to restore the last edited file?");
     enum { DELETE_FILE = 1, RESTORE_FILE };

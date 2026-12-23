@@ -211,6 +211,11 @@
      <attribute name="action">win.show-sidebar</attribute>
      <attribute name="accel">F12</attribute>
     </item>
+    <item>
+     <attribute name="label" translatable="yes">Show _Graph Panel</attribute>
+     <attribute name="action">win.show-graph-panel</attribute>
+     <attribute name="accel">F7</attribute>
+    </item>
    </section>
    <section>
     <submenu>

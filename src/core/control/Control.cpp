@@ -57,6 +57,7 @@
 #include "gui/dialog/XojOpenDlg.h"                               // for XojO...
 #include "gui/dialog/XojSaveDlg.h"                               // for XojS...
 #include "gui/dialog/toolbarCustomize/ToolbarDragDropHandler.h"  // for Tool...
+#include "gui/graph/GraphPanel.h"                                // for GraphPanel
 #include "gui/inputdevices/CompassInputHandler.h"                // for Comp...
 #include "gui/inputdevices/GeometryToolInputHandler.h"           // for Geom...
 #include "gui/inputdevices/HandRecognition.h"                    // for Hand...
@@ -305,6 +306,12 @@ void Control::initWindow(MainWindow* win, bool disableAudio) {
 #endif
 
     this->actionDB = std::make_unique<ActionDatabase>(this);
+    // Keep the check marks of the panel actions right when the dock is closed or shows another panel
+    win->getSidePanelHost()->setStateListener([this](std::string_view id, bool shown) {
+        if (id == xoj::graph::gui::GraphPanel::ID) {
+            actionDB->setActionState(Action::SHOW_GRAPH_PANEL, shown);
+        }
+    });
     this->navHistory = std::make_unique<NavigationHistory>(this);
 
     selectTool(toolHandler->getToolType());

@@ -22,6 +22,8 @@
 #include "gui/SearchBar.h"
 #include "gui/XournalView.h"
 #include "gui/dialog/RenameLayerDialog.h"
+#include "gui/graph/GraphPanel.h"
+#include "gui/sidepanel/SidePanelHost.h"
 #include "gui/toolbarMenubar/ToolMenuHandler.h"
 #include "model/Document.h"
 #include "model/Font.h"
@@ -320,6 +322,18 @@ struct ActionProperties<Action::SHOW_TOOLBAR> {
     using state_type = bool;
     static state_type initialState(Control* ctrl) { return ctrl->getSettings()->isToolbarVisible(); }
     static void callback(GSimpleAction*, GVariant* p, Control* ctrl) { ctrl->setShowToolbar(g_variant_get_boolean(p)); }
+};
+
+template <>
+struct ActionProperties<Action::SHOW_GRAPH_PANEL> {
+    using state_type = bool;
+    static state_type initialState(Control* ctrl) {
+        auto* settings = ctrl->getSettings();
+        return settings->isSidePanelVisible() && settings->getSidePanelActive() == xoj::graph::gui::GraphPanel::ID;
+    }
+    static void callback(GSimpleAction*, GVariant* p, Control* ctrl) {
+        ctrl->getWindow()->getSidePanelHost()->setPanelShown(xoj::graph::gui::GraphPanel::ID, g_variant_get_boolean(p));
+    }
 };
 
 template <>

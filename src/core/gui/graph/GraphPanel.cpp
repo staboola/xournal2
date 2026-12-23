@@ -1,9 +1,11 @@
 #include "GraphPanel.h"
 
-#include <algorithm>  // for find_if
+#include <algorithm>  // for clamp, find_if, max
+#include <cmath>      // for lround
 #include <utility>    // for move
 
 #include "control/Control.h"                        // for Control
+#include "control/graph/GraphInsertController.h"    // for GraphInsertController
 #include "graph/engine/Equation.h"                  // for Equation
 #include "gui/toolbarMenubar/model/ColorPalette.h"  // for Palette
 #include "util/NamedColor.h"                        // for NamedColor
@@ -140,6 +142,7 @@ GraphPanel::GraphPanel(Control* control): control(control) {
     gtk_widget_set_margin_top(bottomBar, 4);
     gtk_widget_set_margin_bottom(bottomBar, 4);
     gtk_box_append(GTK_BOX(root.get()), bottomBar);
+    buildInsertBar();
 
     addExpression();
 #if GTK_MAJOR_VERSION == 3
@@ -258,6 +261,114 @@ void GraphPanel::onParameterRangeChanged(const std::string& name, double min, do
     if (scene.setParameterRange(name, min, max, step)) {
         syncFromScene();
     }
+}
+
+void GraphPanel::buildInsertBar() {
+    GtkWidget* insert = gtk_button_new_with_label(_("Insert into page"));
+    gtk_widget_add_css_class(insert, "suggested-action");
+    gtk_widget_set_hexpand(insert, true);
+    gtk_widget_set_tooltip_text(insert, _("Insert the visible part of the graph as strokes and text"));
+    g_signal_connect(insert, "clicked",
+                     G_CALLBACK(+[](GtkButton*, gpointer self) { static_cast<GraphPanel*>(self)->insertIntoPage(); }),
+                     this);
+    gtk_box_append(GTK_BOX(bottomBar), insert);
+
+    // Options
+    GtkWidget* options = gtk_box_new(GTK_ORIENTATION_VERTICAL, 2);
+    gtk_widget_set_margin_start(options, 8);
+    gtk_widget_set_margin_end(options, 8);
+    gtk_widget_set_margin_top(options, 8);
+    gtk_widget_set_margin_bottom(options, 8);
+
+    GtkWidget* grid = gtk_check_button_new_with_label(_("Include grid"));
+    gtk_check_button_set_active(GTK_CHECK_BUTTON(grid), insertGrid);
+    g_signal_connect(grid, "toggled", G_CALLBACK(+[](GtkWidget* b, gpointer self) {
+                         static_cast<GraphPanel*>(self)->insertGrid = gtk_check_button_get_active(GTK_CHECK_BUTTON(b));
+                     }),
+                     this);
+    gtk_box_append(GTK_BOX(options), grid);
+
+    GtkWidget* labels = gtk_check_button_new_with_label(_("Include axis labels"));
+    gtk_check_button_set_active(GTK_CHECK_BUTTON(labels), insertLabels);
+    g_signal_connect(labels, "toggled", G_CALLBACK(+[](GtkWidget* b, gpointer self) {
+                         static_cast<GraphPanel*>(self)->insertLabels =
+                                 gtk_check_button_get_active(GTK_CHECK_BUTTON(b));
+                     }),
+                     this);
+    gtk_box_append(GTK_BOX(options), labels);
+
+    gtk_box_append(GTK_BOX(options), gtk_separator_new(GTK_ORIENTATION_HORIZONTAL));
+    GtkWidget* sizeLabel = gtk_label_new(_("Size"));
+    gtk_label_set_xalign(GTK_LABEL(sizeLabel), 0);
+    gtk_box_append(GTK_BOX(options), sizeLabel);
+
+    struct SizeChoice {
+        const char* label;
+        double widthPt;
+    };
+    const SizeChoice sizes[] = {{_("Small"), 160}, {_("Medium"), 240}, {_("Large"), 360}};
+#if GTK_MAJOR_VERSION == 3
+    GSList* group = nullptr;
+#else
+    GtkWidget* first = nullptr;
+#endif
+    for (const auto& size: sizes) {
+#if GTK_MAJOR_VERSION == 3
+        GtkWidget* b = gtk_radio_button_new_with_label(group, size.label);
+        group = gtk_radio_button_get_group(GTK_RADIO_BUTTON(b));
+#else
+        GtkWidget* b = gtk_check_button_new_with_label(size.label);
+        if (first) {
+            gtk_check_button_set_group(GTK_CHECK_BUTTON(b), GTK_CHECK_BUTTON(first));
+        } else {
+            first = b;
+        }
+#endif
+        gtk_check_button_set_active(GTK_CHECK_BUTTON(b), size.widthPt == insertWidthPt);
+        g_object_set_data(G_OBJECT(b), "xoj-graph-width", GINT_TO_POINTER(static_cast<int>(size.widthPt)));
+        g_signal_connect(b, "toggled", G_CALLBACK(+[](GtkWidget* b, gpointer self) {
+                             if (gtk_check_button_get_active(GTK_CHECK_BUTTON(b))) {
+                                 static_cast<GraphPanel*>(self)->insertWidthPt =
+                                         GPOINTER_TO_INT(g_object_get_data(G_OBJECT(b), "xoj-graph-width"));
+                             }
+                         }),
+                         this);
+        gtk_box_append(GTK_BOX(options), b);
+    }
+
+    GtkWidget* menuButton = gtk_menu_button_new();
+    gtk_widget_set_tooltip_text(menuButton, _("Insert options"));
+#if GTK_MAJOR_VERSION == 3
+    GtkWidget* popover = gtk_popover_new(menuButton);
+    gtk_container_add(GTK_CONTAINER(popover), options);
+    gtk_widget_show_all(options);
+    gtk_menu_button_set_popover(GTK_MENU_BUTTON(menuButton), popover);
+#else
+    GtkWidget* popover = gtk_popover_new();
+    gtk_popover_set_child(GTK_POPOVER(popover), options);
+    gtk_menu_button_set_popover(GTK_MENU_BUTTON(menuButton), popover);
+#endif
+    gtk_box_append(GTK_BOX(bottomBar), menuButton);
+}
+
+auto GraphPanel::exportOptions() const -> ExportOptions {
+    ExportOptions options;
+    options.widthPt = insertWidthPt;
+    // Same aspect as the canvas, so that the page shows what the panel shows
+    const auto& vp = scene.viewport;
+    double aspect = vp.widthPx > 0 ? static_cast<double>(vp.heightPx) / vp.widthPx : 0.75;
+    options.heightPt = insertWidthPt * std::clamp(aspect, 0.25, 2.0);
+    options.grid = insertGrid;
+    options.labels = insertLabels;
+    return options;
+}
+
+void GraphPanel::insertIntoPage() {
+    ExportOptions options = exportOptions();
+    // If the aspect of the box was clamped, show more (or less) of the plane instead of distorting it
+    Viewport vp = scene.viewport;
+    vp.resize(vp.widthPx, std::max(1, static_cast<int>(std::lround(vp.widthPx * options.heightPt / options.widthPt))));
+    GraphInsertController::insertAsStrokes(control, scene, vp, options);
 }
 
 void GraphPanel::syncFromScene() {

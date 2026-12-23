@@ -19,9 +19,10 @@
 
 #include <gtk/gtk.h>  // for GtkWidget
 
-#include "graph/engine/GraphScene.h"  // for GraphScene
-#include "gui/sidepanel/SidePanel.h"  // for SidePanel
-#include "util/raii/GObjectSPtr.h"    // for WidgetSPtr
+#include "graph/engine/GraphExport.h"  // for ExportOptions
+#include "graph/engine/GraphScene.h"   // for GraphScene
+#include "gui/sidepanel/SidePanel.h"   // for SidePanel
+#include "util/raii/GObjectSPtr.h"     // for WidgetSPtr
 
 class Control;
 
@@ -58,7 +59,13 @@ public:
     void onParameterValueChanged(const std::string& name, double value);
     void onParameterRangeChanged(const std::string& name, double min, double max, double step);
 
+    /// Inserts the visible part of the graph into the current page
+    void insertIntoPage();
+
 private:
+    void buildInsertBar();
+    xoj::graph::ExportOptions exportOptions() const;
+
     size_t indexOf(const GraphExpressionRow* row) const;
     /// Updates errors, texts and parameter rows from the scene, then redraws
     void syncFromScene();
@@ -79,6 +86,11 @@ private:
 
     std::vector<std::unique_ptr<GraphExpressionRow>> rows;
     std::vector<std::unique_ptr<GraphParameterRow>> paramRows;
+
+    // Insert preferences (kept while the application runs)
+    bool insertGrid = false;
+    bool insertLabels = true;
+    double insertWidthPt = 240;
 };
 
 }  // namespace xoj::graph::gui

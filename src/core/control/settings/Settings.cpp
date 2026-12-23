@@ -99,6 +99,9 @@ void Settings::loadDefault() {
 
     this->showSidebar = true;
     this->sidebarWidth = 150;
+    this->sidePanelWidth = 360;
+    this->sidePanelVisible = false;
+    this->sidePanelActive = "graph";
     this->sidebarNumberingStyle = SidebarNumberingStyle::DEFAULT;
 
     this->showToolbar = true;
@@ -469,6 +472,13 @@ void Settings::parseItem(xmlDocPtr doc, xmlNodePtr cur) {
         this->sidebarNumberingStyle = static_cast<SidebarNumberingStyle>(num);
     } else if (xmlStrcmp(name, reinterpret_cast<const xmlChar*>("sidebarWidth")) == 0) {
         this->sidebarWidth = std::max<int>(g_ascii_strtoll(reinterpret_cast<const char*>(value), nullptr, 10), 50);
+    } else if (xmlStrcmp(name, reinterpret_cast<const xmlChar*>("sidePanelWidth")) == 0) {
+        this->sidePanelWidth =
+                std::max<int>(g_ascii_strtoll(reinterpret_cast<const char*>(value), nullptr, 10), MIN_SIDE_PANEL_WIDTH);
+    } else if (xmlStrcmp(name, reinterpret_cast<const xmlChar*>("sidePanelVisible")) == 0) {
+        this->sidePanelVisible = xmlStrcmp(value, reinterpret_cast<const xmlChar*>("true")) == 0;
+    } else if (xmlStrcmp(name, reinterpret_cast<const xmlChar*>("sidePanelActive")) == 0) {
+        this->sidePanelActive = reinterpret_cast<const char*>(value);
     } else if (xmlStrcmp(name, reinterpret_cast<const xmlChar*>("sidebarOnRight")) == 0) {
         this->sidebarOnRight = xmlStrcmp(value, reinterpret_cast<const xmlChar*>("true")) == 0;
     } else if (xmlStrcmp(name, reinterpret_cast<const xmlChar*>("scrollbarOnLeft")) == 0) {
@@ -1050,6 +1060,10 @@ void Settings::save() {
     SAVE_BOOL_PROP(showSidebar);
     SAVE_INT_PROP(sidebarWidth);
     xmlNode = saveProperty("sidebarNumberingStyle", static_cast<int>(sidebarNumberingStyle), root);
+
+    SAVE_INT_PROP(sidePanelWidth);
+    SAVE_BOOL_PROP(sidePanelVisible);
+    SAVE_STRING_PROP(sidePanelActive);
 
     SAVE_BOOL_PROP(sidebarOnRight);
     SAVE_BOOL_PROP(scrollbarOnLeft);
@@ -2079,6 +2093,37 @@ void Settings::setSidebarWidth(int width) {
         return;
     }
     this->sidebarWidth = width;
+    save();
+}
+
+auto Settings::getSidePanelWidth() const -> int { return this->sidePanelWidth; }
+
+void Settings::setSidePanelWidth(int width) {
+    width = std::max(width, MIN_SIDE_PANEL_WIDTH);
+    if (this->sidePanelWidth == width) {
+        return;
+    }
+    this->sidePanelWidth = width;
+    save();
+}
+
+auto Settings::isSidePanelVisible() const -> bool { return this->sidePanelVisible; }
+
+void Settings::setSidePanelVisible(bool visible) {
+    if (this->sidePanelVisible == visible) {
+        return;
+    }
+    this->sidePanelVisible = visible;
+    save();
+}
+
+auto Settings::getSidePanelActive() const -> const std::string& { return this->sidePanelActive; }
+
+void Settings::setSidePanelActive(std::string id) {
+    if (this->sidePanelActive == id) {
+        return;
+    }
+    this->sidePanelActive = std::move(id);
     save();
 }
 

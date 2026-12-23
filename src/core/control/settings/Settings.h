@@ -233,6 +233,16 @@ public:
     int getSidebarWidth() const;
     void setSidebarWidth(int width);
 
+    /// Width of the dock to the right of the page area (graph panel, ...)
+    int getSidePanelWidth() const;
+    void setSidePanelWidth(int width);
+    bool isSidePanelVisible() const;
+    void setSidePanelVisible(bool visible);
+    /// Id of the panel shown in the dock, e.g. "graph"
+    const std::string& getSidePanelActive() const;
+    void setSidePanelActive(std::string id);
+    static constexpr int MIN_SIDE_PANEL_WIDTH = 220;
+
     bool isSidebarOnRight() const;
     void setSidebarOnRight(bool right);
 
@@ -678,6 +688,13 @@ private:
      *  The Width of the Sidebar
      */
     int sidebarWidth{};
+
+    /**
+     *  The dock to the right of the page area: width, visibility and the id of the shown panel
+     */
+    int sidePanelWidth{};
+    bool sidePanelVisible{};
+    std::string sidePanelActive;
 
     /**
      *  If the sidebar is on the right
